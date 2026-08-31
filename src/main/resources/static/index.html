@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TaskMaster collaborative task management workspace">
+  <title>TaskMaster — Team work, clearly organized</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main id="authView" class="auth-layout">
+    <section class="brand-panel">
+      <a class="brand" href="/index.html" aria-label="TaskMaster home">
+        <span class="brand-mark">TM</span><span>TaskMaster</span>
+      </a>
+      <div class="brand-copy">
+        <p class="eyebrow">COLLABORATIVE WORKSPACE</p>
+        <h1>Keep the work moving.<br><span>Without the noise.</span></h1>
+        <p class="intro">Plan tasks, coordinate your team, and see exactly what needs attention from one calm workspace.</p>
+        <div class="feature-row">
+          <div><strong>Clear</strong><span>Priorities</span></div>
+          <div><strong>Shared</strong><span>Ownership</span></div>
+          <div><strong>Live</strong><span>Updates</span></div>
+        </div>
+      </div>
+      <p class="brand-foot">Secure by design · Built for focused teams</p>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Account access">
+          <button id="loginTab" class="tab active" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button id="registerTab" class="tab" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <form id="loginForm" class="form-stack">
+          <div class="form-heading"><h2>Welcome back</h2><p>Enter your details to open your workspace.</p></div>
+          <label>Email or username<input name="usernameOrEmail" autocomplete="username" required placeholder="you@example.com"></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+          <button class="primary-button" type="submit"><span>Open workspace</span><span aria-hidden="true">→</span></button>
+        </form>
+
+        <form id="registerForm" class="form-stack hidden">
+          <div class="form-heading"><h2>Create your account</h2><p>Start organizing your work in a few seconds.</p></div>
+          <div class="two-column">
+            <label>Full name<input name="fullName" autocomplete="name" placeholder="Your name"></label>
+            <label>Username<input name="username" autocomplete="username" required minlength="3" placeholder="username"></label>
+          </div>
+          <label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters"></label>
+          <button class="primary-button" type="submit"><span>Create account</span><span aria-hidden="true">→</span></button>
+        </form>
+        <p id="authMessage" class="form-message" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand compact" href="/index.html"><span class="brand-mark">TM</span><span>TaskMaster</span></a>
+      <nav aria-label="Main navigation">
+        <button class="nav-item active" data-section="tasks" type="button"><span>◫</span>Tasks</button>
+        <button class="nav-item" data-section="teams" type="button"><span>◎</span>Teams</button>
+        <button class="nav-item" data-section="notifications" type="button"><span>◉</span>Notifications <b id="notificationCount" class="nav-count hidden">0</b></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button id="profileButton" class="user-chip user-button" type="button" aria-label="Open profile"><span id="userAvatar" class="avatar">U</span><span><strong id="userName">User</strong><small id="userEmail"></small></span></button>
+        <button id="logoutButton" class="text-button" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div><p class="eyebrow">WORKSPACE</p><h1 id="pageTitle">My tasks</h1></div>
+        <div class="top-actions">
+          <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
+          <button id="createButton" class="primary-button small" type="button">+ New task</button>
+        </div>
+      </header>
+
+      <section id="tasksSection">
+        <div class="summary-grid">
+          <article class="summary-card"><span class="summary-icon open">○</span><div><strong id="openCount">0</strong><span>Open</span></div></article>
+          <article class="summary-card"><span class="summary-icon progress">◔</span><div><strong id="progressCount">0</strong><span>In progress</span></div></article>
+          <article class="summary-card"><span class="summary-icon done">✓</span><div><strong id="doneCount">0</strong><span>Completed</span></div></article>
+        </div>
+        <div class="content-card">
+          <div class="filter-row">
+            <label class="search-field"><span>⌕</span><input id="searchInput" placeholder="Search title or description"></label>
+            <select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option>OPEN</option><option>IN_PROGRESS</option><option>UNDER_REVIEW</option><option>COMPLETED</option><option>CANCELLED</option></select>
+            <button id="applyFilters" class="secondary-button" type="button">Apply</button>
+          </div>
+          <div id="taskList" class="task-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="teamsSection" class="hidden">
+        <div id="teamList" class="team-grid" aria-live="polite"></div>
+      </section>
+
+      <section id="notificationsSection" class="hidden">
+        <div class="section-actions"><p>Assignment and task activity appears here.</p><button id="readAllButton" class="secondary-button" type="button">Mark all read</button></div>
+        <div id="notificationList" class="content-card notification-list" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="createDialog" class="modal">
+    <form id="createTaskForm" method="dialog" class="form-stack">
+      <div class="modal-heading"><div><p class="eyebrow">NEW WORK ITEM</p><h2>Create a task</h2></div><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <label>Title<input name="title" required maxlength="200" placeholder="What needs to be done?"></label>
+      <label>Description<textarea name="description" rows="4" placeholder="Add useful context for your team"></textarea></label>
+      <div class="ai-box">
+        <label>AI task prompt<input id="aiPrompt" placeholder="Example: prepare the monthly product report"></label>
+        <button id="generateTaskButton" class="secondary-button" type="button">Generate details</button>
+        <small>Uses the configured AI provider, with a built-in generator as fallback.</small>
+      </div>
+      <div class="two-column">
+        <label>Priority<select name="priority"><option>MEDIUM</option><option>LOW</option><option>HIGH</option><option>URGENT</option></select></label>
+        <label>Due date<input name="dueDate" type="datetime-local"></label>
+      </div>
+      <label>Team<select id="taskTeam" name="teamId"><option value="">Personal task</option></select></label>
+      <p id="taskMessage" class="form-message" role="status"></p>
+      <button class="primary-button" type="submit">Create task</button>
+    </form>
+  </dialog>
+
+  <dialog id="profileDialog" class="modal">
+    <form id="profileForm" class="form-stack">
+      <div class="modal-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h2>Profile</h2></div><button class="icon-button" type="button" data-close="profileDialog" aria-label="Close">×</button></div>
+      <div id="profileStats" class="profile-stats"></div>
+      <label>Full name<input name="fullName" maxlength="100"></label>
+      <label>Bio<textarea name="bio" rows="3" maxlength="500" placeholder="Tell your team what you work on"></textarea></label>
+      <label>Avatar URL<input name="avatarUrl" type="url" placeholder="https://…"></label>
+      <p id="profileMessage" class="form-message" role="status"></p>
+      <button class="primary-button" type="submit">Save profile</button>
+    </form>
+  </dialog>
+
+  <dialog id="taskDetailDialog" class="modal wide-modal">
+    <div class="form-stack">
+      <div class="modal-heading"><div><p class="eyebrow">TASK DETAILS</p><h2 id="detailTitle">Task</h2></div><button class="icon-button" type="button" data-close="taskDetailDialog" aria-label="Close">×</button></div>
+      <p id="detailDescription" class="detail-description"></p>
+      <div class="detail-grid">
+        <label>Status<select id="detailStatus"><option>OPEN</option><option>IN_PROGRESS</option><option>UNDER_REVIEW</option><option>COMPLETED</option><option>CANCELLED</option></select></label>
+        <label>Assignee<select id="detailAssignee"><option value="">Unassigned</option></select></label>
+      </div>
+      <button id="saveTaskButton" class="primary-button" type="button">Save task changes</button>
+      <div class="collaboration-grid">
+        <section><h3>Comments</h3><div id="commentList" class="mini-list"></div><form id="commentForm" class="inline-form"><input name="content" required maxlength="2000" placeholder="Add a comment"><button class="secondary-button" type="submit">Post</button></form></section>
+        <section><h3>Attachments</h3><div id="attachmentList" class="mini-list"></div><form id="attachmentForm" class="inline-form"><input name="file" type="file" required><button class="secondary-button" type="submit">Upload</button></form></section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="teamDetailDialog" class="modal">
+    <div class="form-stack">
+      <div class="modal-heading"><div><p class="eyebrow">TEAM MEMBERS</p><h2 id="teamDetailTitle">Team</h2></div><button class="icon-button" type="button" data-close="teamDetailDialog" aria-label="Close">×</button></div>
+      <div id="memberList" class="mini-list"></div>
+      <form id="inviteForm" class="form-stack">
+        <label>Username or email<input name="usernameOrEmail" required placeholder="teammate@example.com"></label>
+        <label>Role<select name="role"><option>MEMBER</option><option>ADMIN</option></select></label>
+        <p id="inviteMessage" class="form-message" role="status"></p>
+        <button class="primary-button" type="submit">Add team member</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="teamDialog" class="modal">
+    <form id="createTeamForm" method="dialog" class="form-stack">
+      <div class="modal-heading"><div><p class="eyebrow">NEW WORKSPACE</p><h2>Create a team</h2></div><button class="icon-button" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <label>Team name<input name="name" required minlength="2" maxlength="100" placeholder="Product, Marketing, Operations…"></label>
+      <label>Description<textarea name="description" rows="4" placeholder="What does this team work on?"></textarea></label>
+      <p id="teamMessage" class="form-message" role="status"></p>
+      <button class="primary-button" type="submit">Create team</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
